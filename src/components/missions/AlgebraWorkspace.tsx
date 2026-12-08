@@ -32,7 +32,7 @@ export const AlgebraWorkspace: React.FC<WorkspaceProps<AlgebraMission>> = ({ mis
 };
 
 // ---------------------------------------------------------------- typing the answers, one step at a time
-const StepRunner: React.FC<{ steps: Step[]; lang: Language; done: number; onStep: (n: number) => void; onWrong: () => void; onAll: () => void }> = ({
+export const StepRunner: React.FC<{ steps: Step[]; lang: Language; done: number; onStep: (n: number) => void; onWrong: () => void; onAll: () => void }> = ({
   steps,
   lang,
   done,

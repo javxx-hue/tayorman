@@ -35,7 +35,7 @@ export const MissionsCard: React.FC<{ subjects: Subject[]; lang: Language }> = (
           <Briefcase size={18} className="text-amber-500" /> {tr(lang, 'Stajyor missiyalari', 'Миссии стажёра')}
         </h2>
         <p className="text-xs text-muted-foreground">
-          {tr(lang, `Haqiqiy kasb vazifalari: SQL, tarmoq, sxemalar, dronlar · har missiya +${MISSION_XP} XP`, `Настоящие рабочие задачи: SQL, сеть, схемы, дроны · каждая миссия +${MISSION_XP} XP`)}
+          {tr(lang, `Haqiqiy kasb vazifalari: SQL, tarmoq, sxemalar, dronlar, marshrutlar · har missiya +${MISSION_XP} XP`, `Настоящие рабочие задачи: SQL, сеть, схемы, дроны, маршруты · каждая миссия +${MISSION_XP} XP`)}
         </p>
       </div>
       <div className="rounded-2xl border border-border bg-card divide-y divide-border">

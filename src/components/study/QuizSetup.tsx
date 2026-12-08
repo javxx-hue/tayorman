@@ -50,7 +50,12 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({ set, lang, onStart, onBack
         {tr(lang, `${sitting.length} ta savol boshlash`, `Начать ${sitting.length} вопросов`)}
       </Button>
       <Button variant="outline" size="lg" className="w-full" icon={<RotateCcw size={16} />} disabled={mistakes.length === 0} onClick={() => onStart(mistakes)}>
-        {ov.mistakes ? tr(lang, `Xatolarim (${ov.mistakes})`, `Мои ошибки (${ov.mistakes})`) : tr(lang, "Xatolar yo'q", 'Ошибок нет')}
+        {/* the number on the button is how many open; a longer list waits for the next sitting */}
+        {!ov.mistakes
+          ? tr(lang, "Xatolar yo'q", 'Ошибок нет')
+          : mistakes.length < ov.mistakes
+            ? tr(lang, `Xatolarim: ${mistakes.length} ta (jami ${ov.mistakes})`, `Мои ошибки: ${mistakes.length} (всего ${ov.mistakes})`)
+            : tr(lang, `Xatolarim (${mistakes.length})`, `Мои ошибки (${mistakes.length})`)}
       </Button>
 
       {topics.length > 0 && (

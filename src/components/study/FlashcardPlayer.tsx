@@ -5,8 +5,8 @@ import { RotateCw, ArrowLeft, ArrowRight, Shuffle, RotateCcw, Check, Trophy, Vol
 import { Language, getTranslations } from '../../lib/i18n';
 import { saveStudySet } from '../../lib/storage';
 import { useSpeech } from '../../lib/speech';
-import { dueQueue, reviewCard, shouldRequeue, nextDueDate, previewIntervals, formatInterval, isMastered, isNew, ReviewRating } from '../../lib/srs';
-import { countNewCard, limitNewCards } from '../../lib/dailyPlan';
+import { reviewCard, shouldRequeue, nextDueDate, previewIntervals, formatInterval, isMastered, isNew, ReviewRating } from '../../lib/srs';
+import { cardSitting, countNewCard } from '../../lib/dailyPlan';
 
 interface FlashcardPlayerProps {
   set: StudySet;
@@ -17,8 +17,6 @@ interface FlashcardPlayerProps {
 
 // review: FSRS queue of due cards, ratings are saved and scheduled.
 // practice: flip through every card in order, nothing is scheduled.
-// A review sitting shows at most this many cards; the rest wait for the next one
-const CARDS_PER_SITTING = 20;
 
 type Mode = 'review' | 'practice';
 
@@ -37,10 +35,7 @@ export const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ set, lang, onF
   const [deck, setDeck] = useState<Flashcard[]>(set.flashcards || []);
   const [mode, setMode] = useState<Mode>('review');
   // Card ids still to show; review mode re-appends cards that come back within minutes
-  const [queue, setQueue] = useState<string[]>(() => {
-    const due = dueQueue(set.flashcards || []);
-    return (newLimit === undefined ? due : limitNewCards(due, newLimit)).slice(0, CARDS_PER_SITTING).map((c) => c.id);
-  });
+  const [queue, setQueue] = useState<string[]>(() => cardSitting(set.flashcards || [], newLimit).map((c) => c.id));
   const [reviewedCount, setReviewedCount] = useState(0);
   const [practiceIndex, setPracticeIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
