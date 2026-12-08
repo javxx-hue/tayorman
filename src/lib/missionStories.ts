@@ -2,7 +2,7 @@
 // the stories themselves load only with the missions page.
 import { supabase } from './supabase';
 
-export type StoryId = 'baza' | 'tarmoq' | 'elektronika' | 'algebra';
+export type StoryId = 'baza' | 'tarmoq' | 'elektronika' | 'algebra' | 'diskret';
 
 export const MISSION_XP = 40; // what the server gives for a mission (migration 0016)
 
@@ -17,6 +17,7 @@ export const STORIES: StoryRef[] = [
   { id: 'tarmoq', subject: 'sub-lib-tarmoq', count: 5 },
   { id: 'elektronika', subject: 'sub-lib-elektronika', count: 5 },
   { id: 'algebra', subject: 'sub-lib-algebra', count: 5 },
+  { id: 'diskret', subject: 'sub-lib-diskret', count: 5 },
 ];
 
 export const storyOf = (librarySourceId: string | undefined): StoryRef | undefined => STORIES.find((s) => s.subject === librarySourceId);

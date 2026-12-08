@@ -3,7 +3,7 @@
 // target. The day before the exam is left for review when there is room for it (the same rule as the question plan).
 import { Flashcard, StudySet, Subject } from '../types';
 import { daysUntil, setsOfSubject } from './prep';
-import { isDue, isNew } from './srs';
+import { dueQueue, isDue, isNew } from './srs';
 import { overview, progressKey, type SetProgress } from './quizProgress';
 import { localDateKey } from './storage';
 
@@ -110,4 +110,13 @@ export function countNewCard(set: StudySet, now = new Date()): void {
 export function limitNewCards(queue: Flashcard[], allowance: number): Flashcard[] {
   let left = allowance;
   return queue.filter((c) => (isNew(c) ? left-- > 0 : true));
+}
+
+// A review sitting shows at most this many cards; the rest wait for the next one
+export const CARDS_PER_SITTING = 20;
+
+// The cards one review sitting opens with. The player and the button that opens it both count from here.
+export function cardSitting(cards: Flashcard[], newLimit?: number, now = new Date()): Flashcard[] {
+  const due = dueQueue(cards, now);
+  return (newLimit === undefined ? due : limitNewCards(due, newLimit)).slice(0, CARDS_PER_SITTING);
 }

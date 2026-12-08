@@ -12,6 +12,7 @@ import { planSubject, practiceOrder, setsOfSubject, subjectReadiness, daysUntil 
 import { FORMAT_LABELS, daysLeftLabel } from './SubjectsPage';
 import { ReadinessHero } from '../components/prep/Readiness';
 import { DailyStudyRows } from '../components/prep/DailyStudy';
+import { cardSitting, newCardsLeftToday, newCardsToday } from '../lib/dailyPlan';
 
 interface SubjectPageProps {
   subjects: Subject[];
@@ -62,6 +63,8 @@ export const SubjectPage: React.FC<SubjectPageProps> = ({ subjects, studySets, l
   const own = setsOfSubject(subject, studySets);
   const quiz = own.find((s) => s.type === 'quiz');
   const cards = own.find((s) => s.type === 'flashcards');
+  // the same count the card player opens with
+  const cardsToday = cards ? cardSitting(cards.flashcards ?? [], newCardsLeftToday(cards, subjects, studySets, newCardsToday(cards))).length : 0;
   const exams = own.filter((s) => s.type === 'exam');
   const story = storyOf(subject.librarySourceId);
 
@@ -145,6 +148,7 @@ export const SubjectPage: React.FC<SubjectPageProps> = ({ subjects, studySets, l
                     tarmoq: tr(lang, "Ofis tarmog'idagi nosozliklarni haqiqiy buyruqlar bilan tuzating", 'Исправьте сбои офисной сети настоящими командами'),
                     elektronika: tr(lang, 'Qurilmalarni multimetr va ossillograf bilan tuzating', 'Чините устройства мультиметром и осциллографом'),
                     algebra: tr(lang, 'Hisob-kitoblaringiz bilan dronni boshqaring', 'Управляйте дроном своими расчётами'),
+                    diskret: tr(lang, "Kuryerlar marshrutini to'plamlar, mantiq va graflar bilan tuzing", 'Стройте маршруты курьеров с помощью множеств, логики и графов'),
                   }[story.id]
                 } · ${doneMissions(story.id).length}/${story.count}`}
                 onClick={() => navigate(`/subjects/${subject.id}/missions`)}
@@ -186,7 +190,11 @@ export const SubjectPage: React.FC<SubjectPageProps> = ({ subjects, studySets, l
               <Row
                 icon={<Layers size={18} className="text-creation-flashcards-strong" />}
                 title={tr(lang, 'Kartochkalar', 'Карточки')}
-                hint={tr(lang, 'Eslang, oching, baholang · 20 tadan', 'Вспомните, откройте, оцените · по 20')}
+                hint={
+                  cardsToday
+                    ? tr(lang, `Eslang, oching, baholang · bugun ${cardsToday} ta`, `Вспомните, откройте, оцените · сегодня ${cardsToday}`)
+                    : tr(lang, "Bugungi kartalar tugadi · erkin takrorlash mumkin", 'На сегодня карточки пройдены · можно повторить свободно')
+                }
                 onClick={() => navigate(`/study/${cards.id}`)}
               />
             )}
