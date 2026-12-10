@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { arrangements, combinations, degree, dijkstra, freeEdge, oddVertices, truthRows, wordPermutations } from './diskretLab';
 import { DISKRET_MISSIONS, GATE_COLUMNS, GATE_ROWS, ROAD_DIST, ROAD_PATH, ROADS, STREETS, SURVEY, SURVEY_REGIONS, SURVEY_UNION } from './diskretMissions';
-import { STORIES } from './missionStories';
+import { STORIES, storyOf } from './missionStories';
 
 describe('the maths', () => {
   it('counts', () => {
@@ -25,10 +25,16 @@ describe('the maths', () => {
 });
 
 describe('the missions', () => {
-  it('has five missions, each with five exam questions', () => {
+  it('has five missions, each with five exam questions in each diskret subject', () => {
     expect(STORIES.find((s) => s.id === 'diskret')?.count).toBe(DISKRET_MISSIONS.length);
     expect(DISKRET_MISSIONS.map((m) => m.id)).toEqual([1, 2, 3, 4, 5]);
-    for (const m of DISKRET_MISSIONS) expect(new Set(m.questions).size).toBe(5);
+    for (const m of DISKRET_MISSIONS) {
+      expect(new Set(m.questions.filter((q) => /^q-diskret-\d{3}$/.test(q))).size).toBe(5);
+      expect(new Set(m.questions.filter((q) => /^q-dtk-\d{3}$/.test(q))).size).toBe(5);
+      expect(m.questions.length).toBe(10);
+    }
+    expect(storyOf('sub-lib-diskret-tk')?.id).toBe('diskret');
+    expect(storyOf('sub-lib-sia')).toBeUndefined();
   });
 
   it('survey regions add up to the union', () => {
