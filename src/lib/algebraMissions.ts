@@ -12,6 +12,7 @@ export interface Step {
   fields: string[];
   answer: Frac[];
   hint: string; // shown after a wrong answer
+  shown?: string; // the answer as written once found, when a fraction would read badly (1,8 rather than 9/5)
 }
 
 export interface AlgebraMission {
