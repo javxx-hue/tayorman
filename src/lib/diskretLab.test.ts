@@ -34,7 +34,7 @@ describe('the missions', () => {
       expect(m.questions.length).toBe(10);
     }
     expect(storyOf('sub-lib-diskret-tk')?.id).toBe('diskret');
-    expect(storyOf('sub-lib-sia')).toBeUndefined();
+    expect(storyOf('sub-lib-fizika')).toBeUndefined();
   });
 
   it('survey regions add up to the union', () => {

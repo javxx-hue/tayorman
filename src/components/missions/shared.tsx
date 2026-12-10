@@ -55,3 +55,72 @@ export const HelpButtons: React.FC<{ lang: Language; hint: string; solution: str
     </>
   );
 };
+
+// What a mission's own workbench gets: how many of its steps are done, and the callbacks
+export interface BenchProps<M> {
+  mission: M;
+  lang: Language;
+  done: number;
+  onStep: (n: number) => void;
+  onWrong: () => void;
+  onSolved: () => void;
+}
+
+// A workspace that shows the task, the bench of the mission's kind, then the hint and (after enough tries) the solution
+export function benchWorkspace<M extends { kind: string; task: string; hint: string; solution: string }>(
+  benches: Record<M['kind'], React.FC<BenchProps<M>>>,
+  need = 3
+): React.FC<WorkspaceProps<M>> {
+  return function Workspace({ mission, lang, solved, onSolved }) {
+    const [tries, setTries] = useState(0);
+    const [done, setDone] = useState(0);
+    const Bench: React.FC<BenchProps<M>> = benches[mission.kind as M['kind']];
+    return (
+      <>
+        <TaskCard lang={lang} task={mission.task} />
+        <Bench mission={mission} lang={lang} done={done} onStep={setDone} onWrong={() => setTries((n) => n + 1)} onSolved={onSolved} />
+        <HelpButtons lang={lang} hint={mission.hint} solution={mission.solution} tries={tries} need={need} solved={solved} />
+      </>
+    );
+  };
+}
+
+// One question with a few buttons; a wrong pick explains itself, the right one locks the buttons
+export const Choice: React.FC<{ lang: Language; question: string; options: string[]; answer: number; wrong: string; onWrong: () => void; onRight: () => void }> = ({
+  lang,
+  question,
+  options,
+  answer,
+  wrong,
+  onWrong,
+  onRight,
+}) => {
+  const [picked, setPicked] = useState<number | null>(null);
+  const right = picked === answer;
+  const choose = (i: number) => {
+    if (right) return;
+    setPicked(i);
+    if (i === answer) onRight();
+    else onWrong();
+  };
+  return (
+    <div className="rounded-2xl border border-border bg-card p-3 space-y-2.5">
+      <div className="text-sm font-semibold text-foreground">{question}</div>
+      <div className="flex flex-col gap-2">
+        {options.map((o, i) => (
+          <button
+            key={o}
+            onClick={() => choose(i)}
+            className={`text-left rounded-xl border px-3 py-2.5 text-sm text-foreground ${
+              picked === i ? (right ? 'border-emerald-500/50 bg-emerald-500/15' : 'border-destructive bg-destructive/10') : 'border-border bg-secondary'
+            }`}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+      {picked !== null && !right && <div className={box.bad}>{wrong}</div>}
+      {right && <div className={box.good}>{tr(lang, 'To‘g‘ri!', 'Верно!')}</div>}
+    </div>
+  );
+};

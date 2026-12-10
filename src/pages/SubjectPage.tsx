@@ -149,6 +149,8 @@ export const SubjectPage: React.FC<SubjectPageProps> = ({ subjects, studySets, l
                     elektronika: tr(lang, 'Qurilmalarni multimetr va ossillograf bilan tuzating', 'Чините устройства мультиметром и осциллографом'),
                     algebra: tr(lang, 'Hisob-kitoblaringiz bilan dronni boshqaring', 'Управляйте дроном своими расчётами'),
                     diskret: tr(lang, "Kuryerlar marshrutini to'plamlar, mantiq va graflar bilan tuzing", 'Стройте маршруты курьеров с помощью множеств, логики и графов'),
+                    sia: tr(lang, 'Neyron, regressiya va k-NN ni qo‘lda hisoblab, aqlli tizimlarni ishlating', 'Запустите умные системы, считая нейрон, регрессию и k-NN вручную'),
+                    kiber: tr(lang, 'Shifrlar, kalitlar va risk hisobi bilan kompaniyani himoya qiling', 'Защитите компанию шифрами, ключами и оценкой риска'),
                   }[story.id]
                 } · ${doneMissions(story.id).length}/${story.count}`}
                 onClick={() => navigate(`/subjects/${subject.id}/missions`)}

@@ -9,6 +9,10 @@ import { AlgebraWorkspace } from '../components/missions/AlgebraWorkspace';
 import { ALGEBRA_BOSS, ALGEBRA_MISSIONS, AlgebraMission } from '../lib/algebraMissions';
 import { DiskretWorkspace } from '../components/missions/DiskretWorkspace';
 import { DISKRET_BOSS, DISKRET_MISSIONS, DiskretMission } from '../lib/diskretMissions';
+import { SiaWorkspace } from '../components/missions/SiaWorkspace';
+import { SIA_BOSS, SIA_MISSIONS, SiaMission } from '../lib/siaMissions';
+import { KiberWorkspace } from '../components/missions/KiberWorkspace';
+import { KIBER_BOSS, KIBER_MISSIONS, KiberMission } from '../lib/kiberMissions';
 import { Language, tr } from '../lib/i18n';
 import { Subject } from '../types';
 import { BAZA_MISSIONS, BAZA_TABLES, BOSS, COMPANY } from '../lib/bazaMissions';
@@ -76,6 +80,20 @@ const CONTENT: Record<StoryId, StoryContent> = {
     intro: "Siz kompaniyaning marshrutlash bo'limida stajyorsiz. To'plamlar, mantiq, kombinatorika va graflar bilan kuryerlarning haqiqiy vazifalarini hal qiling.",
     finale: "Siz endi Junior marshrut muhandisi! To'plamlar, chinlik jadvali, kombinatorika, Eyler yo'li va Deykstra algoritmi bilan haqiqiy ish qildingiz.",
     missions: DISKRET_MISSIONS,
+  },
+  sia: {
+    boss: SIA_BOSS,
+    role: 'SI muhandisi',
+    intro: 'Siz kompaniyaning sun’iy intellekt bo‘limida stajyorsiz. Neyron, pooling, regressiya, k-NN va noravshan to‘plamlar bilan aqlli tizimlarni o‘zingiz hisoblang.',
+    finale: 'Siz endi Junior SI muhandisi! Perseptronni o‘qitdingiz, CNN xaritasini kichraytirdingiz, vaqtni bashorat qildingiz, posilkalarni sinfladingiz va marshrut tanladingiz.',
+    missions: SIA_MISSIONS,
+  },
+  kiber: {
+    boss: KIBER_BOSS,
+    role: 'xavfsizlik muhandisi',
+    intro: 'Siz kompaniyaning axborot xavfsizligi bo‘limida stajyorsiz. Shifrlar, kalit almashish va risk hisobi bilan kompaniyani xakerlardan himoya qiling.',
+    finale: 'Siz endi Junior xavfsizlik muhandisi! Xabarlarni shifrladingiz, fishingni topdingiz, kalit almashdingiz, RSA bilan ishladingiz va risk auditini o‘tkazdingiz.',
+    missions: KIBER_MISSIONS,
   },
 };
 
@@ -232,6 +250,8 @@ export const MissionPage: React.FC<MissionsProps> = ({ subjects, lang }) => {
       {story.id === 'elektronika' && <ElekWorkspace key={key} mission={mission as ElekMission} lang={lang} solved={solved} onSolved={onSolved} />}
       {story.id === 'algebra' && <AlgebraWorkspace key={key} mission={mission as AlgebraMission} lang={lang} solved={solved} onSolved={onSolved} />}
       {story.id === 'diskret' && <DiskretWorkspace key={key} mission={mission as DiskretMission} lang={lang} solved={solved} onSolved={onSolved} />}
+      {story.id === 'sia' && <SiaWorkspace key={key} mission={mission as SiaMission} lang={lang} solved={solved} onSolved={onSolved} />}
+      {story.id === 'kiber' && <KiberWorkspace key={key} mission={mission as KiberMission} lang={lang} solved={solved} onSolved={onSolved} />}
 
       {solved && (
         <div className="space-y-4">

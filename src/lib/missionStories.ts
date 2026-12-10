@@ -2,7 +2,7 @@
 // the stories themselves load only with the missions page.
 import { supabase } from './supabase';
 
-export type StoryId = 'baza' | 'tarmoq' | 'elektronika' | 'algebra' | 'diskret';
+export type StoryId = 'baza' | 'tarmoq' | 'elektronika' | 'algebra' | 'diskret' | 'sia' | 'kiber';
 
 export const MISSION_XP = 40; // what the server gives for a mission (migration 0016)
 
@@ -18,6 +18,8 @@ export const STORIES: StoryRef[] = [
   { id: 'elektronika', subject: 'sub-lib-elektronika', count: 5 },
   { id: 'algebra', subject: 'sub-lib-algebra', count: 5 },
   { id: 'diskret', subject: 'sub-lib-diskret', count: 5 },
+  { id: 'sia', subject: 'sub-lib-sia', count: 5 },
+  { id: 'kiber', subject: 'sub-lib-kiber', count: 5 },
 ];
 
 // Subjects that share another subject's story (same topics, another group's question list)

@@ -68,7 +68,7 @@ export const StepRunner: React.FC<{ steps: Step[]; lang: Language; done: number;
         <div key={s.label} className="flex items-start gap-2 text-sm">
           <Check size={16} className="text-emerald-500 shrink-0 mt-0.5" />
           <span className="text-foreground">
-            {s.label} <span className="font-mono font-bold">{s.answer.map(fracText).join('; ')}</span>
+            {s.label} <span className="font-mono font-bold">{s.shown ?? s.answer.map(fracText).join('; ')}</span>
           </span>
         </div>
       ))}
