@@ -154,6 +154,8 @@ export const MissionsPage: React.FC<MissionsProps> = ({ subjects, lang }) => {
         {content.missions.map((m) => {
           const isDone = done.includes(m.id);
           const open = missionOpen(done, m.id);
+          // only the exam questions this subject has (diskret missions list two groups' questions)
+          const examCount = m.questions.filter((qid) => subject.questions.some((q) => q.id === qid)).length;
           return (
             <button
               key={m.id}
@@ -170,7 +172,7 @@ export const MissionsPage: React.FC<MissionsProps> = ({ subjects, lang }) => {
                   {isDone
                     ? tr(lang, 'Bajarildi', 'Выполнено')
                     : open
-                      ? tr(lang, `${m.questions.length} ta imtihon savoliga tayyorlaydi`, `Готовит к ${m.questions.length} вопросам экзамена`)
+                      ? tr(lang, `${examCount} ta imtihon savoliga tayyorlaydi`, `Готовит к ${examCount} вопросам экзамена`)
                       : tr(lang, 'Oldingi missiyadan keyin ochiladi', 'Откроется после предыдущей')}
                 </span>
               </span>

@@ -23,6 +23,9 @@ export interface DiskretMission {
 
 const ints = (...xs: number[]) => xs.map((x) => frac(x));
 const q = (...ns: number[]) => ns.map((n) => `q-diskret-${String(n).padStart(3, '0')}`);
+// The Telekom group's diskret subject (sub-lib-diskret-tk) has the same missions but its own 300 questions;
+// the missions page shows only the ids its subject has, so one list serves both.
+const tk = (...ns: number[]) => ns.map((n) => `q-dtk-${String(n).padStart(3, '0')}`);
 
 // ---------------------------------------------------------------- 1. the survey: inclusion and exclusion
 export const SURVEY = {
@@ -129,7 +132,7 @@ export const DISKRET_MISSIONS: DiskretMission[] = [
       `Hisobot tayyor! Endi xizmatimizdan foydalanmaydigan ${SURVEY.total - SURVEY_UNION} ta mijozga taklif yuboramiz.`,
       "Kesishmalar ikki marta sanalmasligi uchun ayiriladi, uchala to'plam kesishmasi esa qayta qo'shiladi. Bu kiritish va chiqarish qoidasi.",
     ],
-    questions: q(6, 10, 97, 179, 9),
+    questions: [...q(6, 10, 97, 179, 9), ...tk(84, 280, 143, 281, 279)],
     steps: [
       { label: '1. Kamida bitta xizmatdan foydalanadi: |A ∪ B ∪ C| =', fields: ['soni'], answer: ints(SURVEY_UNION), hint: "Uchala to'plamni qo'shing, juft kesishmalarni ayiring, uchlik kesishmani qo'shing." },
       { label: '2. Hech qaysi xizmatdan foydalanmaydi =', fields: ['soni'], answer: ints(SURVEY.total - SURVEY_UNION), hint: "Jami mijozlardan birlashmani ayiring." },
@@ -151,7 +154,7 @@ export const DISKRET_MISSIONS: DiskretMission[] = [
       `Jadval to'g'ri! Darvoza ${gateOpen} ta holatda ochiladi va xavf signali yonganda hech qachon ochilmaydi.`,
       "f = 1 bo'lgan satrlardan MDNSh yig'iladi: x̄yz̄ ∨ xȳz̄ ∨ xyz̄. Murakkab formulani ham shunday, ustunma-ustun hisoblaysiz.",
     ],
-    questions: q(265, 270, 268, 54, 29),
+    questions: [...q(265, 270, 268, 54, 29), ...tk(40, 41, 43, 7, 8)],
     steps: [],
   },
   {
@@ -169,7 +172,7 @@ export const DISKRET_MISSIONS: DiskretMission[] = [
       `Hisobot xavfsizlik bo'limiga ketdi. Raqamlari har xil kodlar ${arrangements(10, 4)} ta, hamma kodlar esa ${10 ** 4} ta.`,
       "Takrorlanadigan harflar o'rin almashsa yangi so'z chiqmaydi, shuning uchun n! ularning soni faktorialiga bo'linadi.",
     ],
-    questions: q(103, 100, 101, 123, 96),
+    questions: [...q(103, 100, 101, 123, 96), ...tk(266, 244, 271, 265, 275)],
     steps: [
       { label: '1. Hamma kodlar: takrorli o\'rinlashtirish =', fields: ['soni'], answer: ints(10 ** 4), hint: "Har bir xonaga 10 ta raqamdan biri: 10·10·10·10." },
       { label: '2. Raqamlari har xil kodlar: A₁₀⁴ =', fields: ['soni'], answer: ints(arrangements(10, 4)), hint: "Birinchi xonaga 10 ta raqam, ikkinchisiga qolgan 9 ta, keyin 8 ta, keyin 7 ta." },
@@ -192,7 +195,7 @@ export const DISKRET_MISSIONS: DiskretMission[] = [
       "Varaqlar tarqatildi, kuryer birorta ko'chadan ikki marta o'tmadi!",
       "Eyler teoremasi: bog'lamli grafda toq darajali uchlar 2 ta bo'lsa, Eyler zanjiri bor va u shu uchlarda boshlanib tugaydi. 0 ta bo'lsa, Eyler sikli bor.",
     ],
-    questions: q(160, 161, 129, 155, 154),
+    questions: [...q(160, 161, 129, 155, 154), ...tk(165, 168, 73, 71, 76)],
     steps: [
       { label: '1. Nechta chorrahaning darajasi toq?', fields: ['soni'], answer: ints(odd.length), hint: "Har bir chorrahadan nechta ko'cha chiqishini sanang. Masalan, A dan 3 ta: B, F va D ga." },
     ],
@@ -212,7 +215,7 @@ export const DISKRET_MISSIONS: DiskretMission[] = [
       `Dori ${ROAD_DIST.Shifoxona} daqiqada yetib bordi! To'g'ri ko'ringan yo'l doim eng qisqasi emas ekan.`,
       "Deykstra algoritmi har qadamda eng yaqin uchni belgilab, qo'shnilarini yangilaydi. Yo'l uzunliklari manfiy bo'lmasa, u doim eng qisqa yo'lni topadi.",
     ],
-    questions: q(166, 165, 158, 167, 168),
+    questions: [...q(166, 165, 158, 167, 168), ...tk(182, 171, 169, 77, 183)],
     steps: [
       {
         label: '1. Ombordan eng qisqa vaqtlar',

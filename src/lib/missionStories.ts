@@ -20,7 +20,13 @@ export const STORIES: StoryRef[] = [
   { id: 'diskret', subject: 'sub-lib-diskret', count: 5 },
 ];
 
-export const storyOf = (librarySourceId: string | undefined): StoryRef | undefined => STORIES.find((s) => s.subject === librarySourceId);
+// Subjects that share another subject's story (same topics, another group's question list)
+const SAME_STORY: Record<string, string> = { 'sub-lib-diskret-tk': 'sub-lib-diskret' };
+
+export const storyOf = (librarySourceId: string | undefined): StoryRef | undefined => {
+  const id = librarySourceId && (SAME_STORY[librarySourceId] ?? librarySourceId);
+  return STORIES.find((s) => s.subject === id);
+};
 
 // ---------------------------------------------------------------- progress on this phone
 const progressKey = (story: StoryId) => `tayyorman_missions_${story}`;
