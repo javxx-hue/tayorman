@@ -3,7 +3,7 @@
 // normal Supabase session through signInWithPassword.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { admin } from './admin.ts';
-import { isListedAdminUser, parseAdminIds, profileChanges, resolveRole } from './roles.ts';
+import { isListedAdminUser, profileChanges, resolveRole } from './roles.ts';
 
 import type { TelegramUser } from './types.ts';
 export type { TelegramUser };

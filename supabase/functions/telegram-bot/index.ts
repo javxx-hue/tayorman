@@ -72,10 +72,6 @@ const T = {
     uz: "/reja — bugungi reja\n/video — botdan foydalanish bo'yicha video\n/til — tilni almashtirish\n/eslatma — eslatmalarni yoqish/o'chirish\n\nFan, savol, material yoki xato haqida shu chatga yozing (fayl yoki rasm ham mumkin): so'rovingiz adminga yuboriladi.",
     ru: "/reja — план на сегодня\n/video — видеоинструкция по боту\n/til — сменить язык\n/eslatma — вкл/выкл напоминания\n\nНапишите сюда о предмете, вопросах, материалах или ошибке (можно файл или фото): запрос уйдёт администратору.",
   },
-  badFile: {
-    uz: 'Bu fayl turini o\'qiy olmayman. PDF, PPTX, DOCX, TXT yoki rasm yuboring.',
-    ru: 'Не могу прочитать этот тип файла. Пришлите PDF, PPTX, DOCX, TXT или фото.',
-  },
   limit: { uz: 'Bugungi AI limiti tugadi. Ertaga yana urinib ko\'ring.', ru: 'Дневной лимит ИИ исчерпан. Попробуйте завтра.' },
   failed: { uz: 'Xatolik yuz berdi, keyinroq urinib ko\'ring.', ru: 'Произошла ошибка, попробуйте позже.' },
   blocked: {

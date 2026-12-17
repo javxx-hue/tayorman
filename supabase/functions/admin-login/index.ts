@@ -47,7 +47,7 @@ async function fromNonce(req: Request, nonce: string): Promise<Identity> {
 }
 
 // The same refusal for an unknown login, a wrong password and a paused login: nothing tells them apart
-async function fromPassword(req: Request, rawLogin: unknown, password: string, denied: () => Response): Promise<Identity> {
+async function fromPassword(rawLogin: unknown, password: string, denied: () => Response): Promise<Identity> {
   const login = normalizeLogin(rawLogin);
   if (!validLogin(login) || password.length < 1 || password.length > 200) {
     await spendTheSameTime(password);
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       typeof body?.initData === 'string' && body.initData
         ? await fromInitData(req, body.initData, denied)
         : typeof body?.login === 'string' && typeof body?.password === 'string'
-          ? await fromPassword(req, body.login, body.password, denied)
+          ? await fromPassword(body.login, body.password, denied)
           : typeof body?.nonce === 'string'
             ? await fromNonce(req, body.nonce)
             : { reply: json(req, { error: 'Bad request' }, 400) };
