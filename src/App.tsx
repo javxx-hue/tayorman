@@ -16,7 +16,7 @@ import { localItem, progressOf } from './lib/assignments';
 import { track } from './lib/track';
 import { markPrivacySeen, privacySeen } from './lib/privacy';
 import { PrivacyNotice } from './components/PrivacyNotice';
-import { startTelegram, applyTelegramTheme, useTelegramBackButton, BOT_USERNAME } from './lib/telegram';
+import { startTelegram, applyTelegramTheme, useTelegramBackButton, BOT_USERNAME, webApp } from './lib/telegram';
 
 // Pages load on demand to keep the first download small on mobile data
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -165,12 +165,29 @@ export default function App() {
   }, [online, profile?.id]);
 
   // Students create nothing: whatever the admin published for them arrives (and updates) by itself
+  // Asked again when the app comes back to the front: a student who joined a group in the bot chat while the
+  // app stayed open in the background gets the subjects without closing it
   useEffect(() => {
     if (!online || !synced || profile?.role !== 'student') return;
-    deliverLibrary().catch((e) => {
-      console.warn('Library delivery failed', e);
-      if (e instanceof Error && e.name === 'StorageFullError') toast.error(tr(lang, "Telefon xotirasi to'lgan: yangi fanlar yuklanmadi. Eski ma'lumotlarni tozalang.", 'Память телефона заполнена: новые предметы не загружены. Освободите место.'));
-    });
+    let last = 0;
+    const deliver = () => {
+      if (Date.now() - last < 20_000) return; // one ask per return, not one per event
+      last = Date.now();
+      deliverLibrary().catch((e) => {
+        console.warn('Library delivery failed', e);
+        if (e instanceof Error && e.name === 'StorageFullError') toast.error(tr(lang, "Telefon xotirasi to'lgan: yangi fanlar yuklanmadi. Eski ma'lumotlarni tozalang.", 'Память телефона заполнена: новые предметы не загружены. Освободите место.'));
+      });
+    };
+    const onShow = () => {
+      if (document.visibilityState === 'visible') deliver();
+    };
+    deliver();
+    document.addEventListener('visibilitychange', onShow);
+    webApp?.onEvent('activated', deliver); // Telegram: back in front (not every phone reports visibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onShow);
+      webApp?.offEvent('activated', deliver);
+    };
   }, [online, synced, profile?.id, profile?.role]);
 
   const isStudent = online && synced && profile?.role === 'student';

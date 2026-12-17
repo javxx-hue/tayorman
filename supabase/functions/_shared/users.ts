@@ -127,7 +127,10 @@ export async function joinCommunity(userId: string, inviteCode: string): Promise
     await recordEvent(userId, 'group_join_failed');
     return { status: 'failed' };
   }
-  if (!community) return { status: 'unknown_code' };
+  if (!community) {
+    await recordEvent(userId, 'group_join_bad_code'); // so a wrong or switched-off link shows up in the data
+    return { status: 'unknown_code' };
+  }
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     const { error } = await admin.from('community_members').upsert({ community_id: community.id, user_id: userId }, { onConflict: 'community_id,user_id' });
