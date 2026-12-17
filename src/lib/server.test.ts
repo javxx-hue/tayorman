@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { verifyInitData } from '../../supabase/functions/_shared/initData';
+import { inviteCodeIn } from '../../supabase/functions/_shared/invite';
 import { stripProgress } from './library';
 import { StudySet, Subject } from '../types';
 
@@ -63,5 +64,20 @@ describe('stripProgress', () => {
     const out = stripProgress(set, 'set') as StudySet;
     expect(out.lastScore).toBeUndefined();
     expect(out.flashcards![0]).toEqual({ id: 'c', front: 'a', back: 'b' });
+  });
+});
+
+describe('invite code in a pasted message', () => {
+  it('finds the code in a link, a bare code or text around it', () => {
+    expect(inviteCodeIn('https://t.me/tayormanbot?start=c_fb0f91d58b91')).toBe('fb0f91d58b91');
+    expect(inviteCodeIn('t.me/tayormanbot?start=c_FB0F91D58B91')).toBe('fb0f91d58b91');
+    expect(inviteCodeIn('c_7ab9c31fb973')).toBe('7ab9c31fb973');
+    expect(inviteCodeIn('Salom, havola: https://t.me/tayormanbot?start=c_7ab9c31fb973 ishlamadi')).toBe('7ab9c31fb973');
+  });
+  it('ignores text without a whole code', () => {
+    expect(inviteCodeIn('salom')).toBeUndefined();
+    expect(inviteCodeIn('c_7ab9c31fb97')).toBeUndefined(); // 11 characters
+    expect(inviteCodeIn('c_7ab9c31fb9734')).toBeUndefined(); // 13 characters
+    expect(inviteCodeIn('abc_7ab9c31fb973')).toBeUndefined();
   });
 });

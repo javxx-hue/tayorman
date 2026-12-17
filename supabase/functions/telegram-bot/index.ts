@@ -18,6 +18,7 @@ import { attachmentPath, MAX_FILE_BYTES, mimeForName, type Attachment } from '..
 import { nonceCode, nonceFromStart, nonceHash } from '../_shared/loginNonce.ts';
 import { isStaffRole, menuButtonFor } from '../_shared/staff.ts';
 import { planLines } from '../_shared/plan.ts';
+import { inviteCodeIn } from '../_shared/invite.ts';
 import { bytesToBase64, callGemini, consumeQuota, GeminiRejected, QuotaError, refundQuota } from '../_shared/gemini.ts';
 import { sameSecret } from '../_shared/secrets.ts';
 import { GUIDE_VIDEO_KEY, storedGuideVideo, uploadedGuideVideo } from '../_shared/guideVideo.ts';
@@ -51,6 +52,10 @@ const T = {
   },
   joined: { uz: (n: string) => `✅ Siz «${n}» guruhiga qo'shildingiz.`, ru: (n: string) => `✅ Вы присоединились к группе «${n}».` },
   badCode: { uz: 'Taklif havolasi eskirgan yoki noto\'g\'ri.', ru: 'Ссылка-приглашение устарела или неверна.' },
+  needLink: {
+    uz: '👥 Fanlaringiz chiqishi uchun guruhga qo\'shiling: guruh sardori yuborgan taklif havolasini bosing. Havola ishlamasa, uni shu chatga xabar qilib yuboring, guruhga o\'zim qo\'shib qo\'yaman.',
+    ru: '👥 Чтобы появились ваши предметы, вступите в группу: нажмите ссылку-приглашение от старосты. Если ссылка не сработала, отправьте её сюда сообщением, и я добавлю вас в группу.',
+  },
   joinFailed: {
     uz: '⚠️ Guruhga qo\'shib bo\'lmadi. Bir ozdan keyin guruh havolasini yana bir marta bosing. Hal bo\'lmasa, shu chatga yozing.',
     ru: '⚠️ Не удалось добавить в группу. Через минуту нажмите ссылку группы ещё раз. Если не получится, напишите сюда.',
@@ -66,10 +71,6 @@ const T = {
   help: {
     uz: "/reja — bugungi reja\n/video — botdan foydalanish bo'yicha video\n/til — tilni almashtirish\n/eslatma — eslatmalarni yoqish/o'chirish\n\nFan, savol, material yoki xato haqida shu chatga yozing (fayl yoki rasm ham mumkin): so'rovingiz adminga yuboriladi.",
     ru: "/reja — план на сегодня\n/video — видеоинструкция по боту\n/til — сменить язык\n/eslatma — вкл/выкл напоминания\n\nНапишите сюда о предмете, вопросах, материалах или ошибке (можно файл или фото): запрос уйдёт администратору.",
-  },
-  badFile: {
-    uz: 'Bu fayl turini o\'qiy olmayman. PDF, PPTX, DOCX, TXT yoki rasm yuboring.',
-    ru: 'Не могу прочитать этот тип файла. Пришлите PDF, PPTX, DOCX, TXT или фото.',
   },
   limit: { uz: 'Bugungi AI limiti tugadi. Ertaga yana urinib ko\'ring.', ru: 'Дневной лимит ИИ исчерпан. Попробуйте завтра.' },
   failed: { uz: 'Xatolik yuz berdi, keyinroq urinib ko\'ring.', ru: 'Произошла ошибка, попробуйте позже.' },
@@ -186,6 +187,23 @@ async function alongside(housekeeping: Promise<void>, work: Promise<void>) {
   await housekeeping.catch(() => {}); // let it finish before the function may be stopped
 }
 
+// ---------------------------------------------------------------- joining a group
+async function inAnyGroup(userId: string) {
+  const { count } = await admin.from('community_members').select('user_id', { count: 'exact', head: true }).eq('user_id', userId);
+  return (count ?? 0) > 0;
+}
+
+async function replyJoin(chatId: number, userId: string, code: string, lang: Lang) {
+  const joined = await joinCommunity(userId, code);
+  if (joined.status === 'joined') await sendMessage(chatId, t('joined', lang)(joined.name), appKeyboard(lang));
+  else await sendMessage(chatId, joined.status === 'failed' ? t('joinFailed', lang) : t('badCode', lang));
+}
+
+async function onInvite(chatId: number, user: TelegramUser, code: string) {
+  const profile = await profileOf(user);
+  await alongside(syncMenuButton(chatId, profile.role, false), replyJoin(chatId, profile.id, code, profile.language));
+}
+
 // ---------------------------------------------------------------- commands
 async function onCommand(chatId: number, text: string, user: TelegramUser) {
   const profile = await profileOf(user);
@@ -211,10 +229,8 @@ async function runCommand(chatId: number, text: string, user: TelegramUser, prof
       await sendMessage(chatId, t('welcome', lang)(user.first_name ?? ''), welcomeKeyboard(lang, hasVideo));
       await sendMessage(chatId, t('useButtons', lang), menuKeyboard(lang, hasVideo));
       const code = arg?.match(/^c_([a-f0-9]{12})$/)?.[1];
-      if (code) {
-        const joined = await joinCommunity(profile.id, code);
-        await sendMessage(chatId, joined.status === 'joined' ? t('joined', lang)(joined.name) : joined.status === 'failed' ? t('joinFailed', lang) : t('badCode', lang));
-      }
+      if (code) await replyJoin(chatId, profile.id, code, lang);
+      else if (profile.role === 'student' && !(await inAnyGroup(profile.id))) await sendMessage(chatId, t('needLink', lang));
       return;
     }
     case '/reja': {
@@ -413,6 +429,7 @@ Deno.serve(async (req) => {
       const pressed = typeof m.text === 'string' ? buttonCommand(m.text) : null;
       if (pressed) await onCommand(chatId, pressed, m.from);
       else if (typeof m.text === 'string' && m.text.startsWith('/')) await onCommand(chatId, m.text, m.from);
+      else if (typeof m.text === 'string' && inviteCodeIn(m.text)) await onInvite(chatId, m.from, inviteCodeIn(m.text)!);
       else if (m.voice) await onVoice(chatId, m.from, m.voice.file_id, m.voice.mime_type ?? 'audio/ogg');
       else if (m.audio) await onVoice(chatId, m.from, m.audio.file_id, m.audio.mime_type ?? 'audio/mpeg');
       else if (!(await onGuideUpload(chatId, m.from, m))) await onRequest(chatId, m.from, m);
